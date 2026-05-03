@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        DayNight base theme — lets the OS control light/dark.
+        isSystemInDarkTheme() in Compose reads Configuration.uiMode from this Activity.
+        Using Theme.Material.Light.NoActionBar hardcodes UI_MODE_NIGHT_NO and breaks it.
+    -->
+    <style name="Theme.Drift" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

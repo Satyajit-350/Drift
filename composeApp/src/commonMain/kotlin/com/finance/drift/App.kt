@@ -21,9 +21,7 @@ import drift.composeapp.generated.resources.compose_multiplatform
 @Composable
 @Preview(showBackground = true)
 fun App() {
-    DriftTheme(
-        darkTheme = true
-    ) {
+    DriftTheme {
         var showContent by remember { mutableStateOf(false) }
         Column(
             modifier = Modifier
