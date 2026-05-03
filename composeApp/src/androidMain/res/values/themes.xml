@@ -1,9 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <!--
-        DayNight base theme — lets the OS control light/dark.
-        isSystemInDarkTheme() in Compose reads Configuration.uiMode from this Activity.
-        Using Theme.Material.Light.NoActionBar hardcodes UI_MODE_NIGHT_NO and breaks it.
+        Base app theme — DayNight so isSystemInDarkTheme() works correctly.
+        Using Theme.Material.Light.* hardcodes UI_MODE_NIGHT_NO and breaks it.
     -->
     <style name="Theme.Drift" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
+    <!--
+        Splash screen theme — extends the SplashScreen compat theme.
+        Applied on the Activity; after the splash exits the Activity
+        transitions to Theme.Drift via postSplashScreenTheme.
+
+        On Android 12+ (API 31+) the OS renders its own splash using the
+        adaptive app icon — these attributes still apply as overrides.
+        On < API 31 the SplashScreen library backports the exact same look.
+    -->
+    <style name="Theme.Drift.Splash" parent="Theme.SplashScreen">
+
+        <!-- Full-screen background colour shown behind the icon -->
+<!--        <item name="windowSplashScreenBackground">@color/splash_background</item>-->
+
+        <!-- Centre icon — 240×240dp, important content inside 160dp circle -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+
+        <!-- Branding colour shown below the icon (optional, API 31+ only) -->
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_icon_bg</item>
+
+        <!-- Theme to switch to once the splash exits -->
+        <item name="postSplashScreenTheme">@style/Theme.Drift</item>
+
+    </style>
+
 </resources>

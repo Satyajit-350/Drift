@@ -30,6 +30,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.appcompat)
+            implementation(libs.core.spashscreen)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
