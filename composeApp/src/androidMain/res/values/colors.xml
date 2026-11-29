@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash screen background — Drift dark canvas -->
+    <color name="splash_background">#FF0B0B0A</color>
+    <!-- Splash icon circle background — electric lime accent -->
+    <color name="splash_icon_bg">#FFC8FF3E</color>
+</resources>
