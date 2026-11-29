@@ -1,5 +1,6 @@
 package com.finance.drift.presentation.ui.onboarding
 
+import com.finance.drift.presentation.ui.onboarding.state.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

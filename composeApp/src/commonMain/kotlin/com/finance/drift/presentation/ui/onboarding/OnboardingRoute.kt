@@ -1,5 +1,6 @@
 package com.finance.drift.presentation.ui.onboarding
 
+import com.finance.drift.presentation.ui.onboarding.state.*
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background

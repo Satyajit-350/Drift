@@ -1,5 +1,6 @@
 package com.finance.drift.presentation.ui.onboarding
 
+import com.finance.drift.presentation.ui.onboarding.state.*
 import com.finance.drift.domain.onboarding.*
 import com.finance.drift.presentation.ui.onboarding.*
 import kotlinx.coroutines.*

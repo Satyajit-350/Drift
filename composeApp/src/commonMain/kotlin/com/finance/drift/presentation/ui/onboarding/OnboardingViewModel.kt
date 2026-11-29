@@ -1,5 +1,6 @@
 package com.finance.drift.presentation.ui.onboarding
 
+import com.finance.drift.presentation.ui.onboarding.state.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.finance.drift.domain.onboarding.*
@@ -8,19 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-enum class OnboardingStep { Welcome, Voice, Budget }
-enum class NotificationPreference { EightyPercent, DailySummary, WeeklyReport }
-data class OnboardingUiState(
-    val step: OnboardingStep = OnboardingStep.Welcome,
-    val setup: OnboardingSetup = OnboardingSetup(),
-    val isSaving: Boolean = false,
-    val saveFailed: Boolean = false,
-) {
-    // Derived from a single state value; no second, independently mutable navigation state.
-    // Intentionally in-memory: incomplete onboarding restarts at Welcome after process death.
-    val backStack: List<OnboardingStep> get() = OnboardingStep.entries.take(step.ordinal + 1)
-}
 
 class OnboardingViewModel(private val complete: CompleteOnboardingUseCase) : ViewModel() {
     private val mutableState = MutableStateFlow(OnboardingUiState())

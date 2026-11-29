@@ -1,5 +1,6 @@
 package com.finance.drift.presentation.ui.onboarding
 
+import com.finance.drift.presentation.ui.onboarding.state.*
 import com.finance.drift.core.di.appModule
 import com.finance.drift.domain.auth.SessionRepository
 import com.finance.drift.domain.onboarding.*
