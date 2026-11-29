@@ -1,8 +1,11 @@
 package com.finance.drift.presentation.ui.onboarding
 
 import com.finance.drift.core.di.appModule
+import com.finance.drift.domain.auth.SessionRepository
 import com.finance.drift.domain.onboarding.*
 import com.finance.drift.presentation.navigation.*
+import com.finance.drift.presentation.ui.auth.AuthViewModel
+import com.finance.drift.presentation.ui.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,18 +17,30 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DependencyAndNavigationTest {
-    @Test fun koinResolvesViewModelsAndCompletionReplacesRoot() = runTest {
+    private class FakeSession : SessionRepository {
+        override val isSignedIn = MutableStateFlow(false)
+        override suspend fun signIn() { isSignedIn.value = true }
+        override suspend fun signOut() { isSignedIn.value = false }
+    }
+
+    @Test fun koinResolvesViewModelsAndFlowsReplaceTheRoot() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val repository = object : OnboardingRepository {
             override val completedSetup = MutableStateFlow<OnboardingSetup?>(null)
             override suspend fun complete(setup: OnboardingSetup) { completedSetup.value = setup }
         }
+        val session = FakeSession()
         val application = koinApplication {
-            modules(appModule, module { single<OnboardingRepository> { repository } })
+            modules(appModule, module {
+                single<OnboardingRepository> { repository }
+                single<SessionRepository> { session }
+            })
         }
         try {
             val root = application.koin.get<AppViewModel>()
             val onboarding = application.koin.get<OnboardingViewModel>()
+            val auth = application.koin.get<AuthViewModel>()
+            val settings = application.koin.get<SettingsViewModel>()
             assertSame(repository, application.koin.get<OnboardingRepository>())
             assertEquals(AppDestination.Loading, root.destination.value)
             runCurrent()
@@ -40,7 +55,13 @@ class DependencyAndNavigationTest {
             onboarding.next()
             onboarding.finish()
             runCurrent()
+            assertEquals(AppDestination.Auth, root.destination.value)
+            auth.signIn()
+            runCurrent()
             assertEquals(AppDestination.Main, root.destination.value)
+            settings.signOut()
+            runCurrent()
+            assertEquals(AppDestination.Auth, root.destination.value)
         } finally {
             application.close()
             Dispatchers.resetMain()
@@ -58,7 +79,7 @@ class DependencyAndNavigationTest {
             override suspend fun complete(setup: OnboardingSetup) = Unit
         }
         try {
-            val model = AppViewModel(repository)
+            val model = AppViewModel(repository, FakeSession().apply { isSignedIn.value = true })
             runCurrent()
             assertEquals(AppDestination.LoadError, model.destination.value)
             failed = false

@@ -2,16 +2,22 @@ package com.finance.drift.presentation.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.finance.drift.domain.auth.SessionRepository
 import com.finance.drift.domain.onboarding.OnboardingRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-enum class AppDestination { Loading, Onboarding, Main, LoadError }
+/** The app's flows, in the order a new user passes through them. */
+enum class AppDestination { Loading, Onboarding, Auth, Main, LoadError }
 
-class AppViewModel(private val repository: OnboardingRepository) : ViewModel() {
+class AppViewModel(
+    private val onboarding: OnboardingRepository,
+    private val session: SessionRepository,
+) : ViewModel() {
     private val mutableDestination = MutableStateFlow(AppDestination.Loading)
     val destination = mutableDestination.asStateFlow()
     private var observation: Job? = null
@@ -23,9 +29,13 @@ class AppViewModel(private val repository: OnboardingRepository) : ViewModel() {
         mutableDestination.value = AppDestination.Loading
         observation = viewModelScope.launch {
             try {
-                repository.completedSetup.collect {
-                    mutableDestination.value = if (it == null) AppDestination.Onboarding else AppDestination.Main
-                }
+                combine(onboarding.completedSetup, session.isSignedIn) { setup, signedIn ->
+                    when {
+                        setup == null -> AppDestination.Onboarding
+                        !signedIn -> AppDestination.Auth
+                        else -> AppDestination.Main
+                    }
+                }.collect { mutableDestination.value = it }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
