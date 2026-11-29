@@ -11,6 +11,8 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.finance.drift.presentation.navigation.auth.AuthNavigation
+import com.finance.drift.presentation.navigation.main.MainNavigation
 import com.finance.drift.presentation.ui.onboarding.OnboardingRoute
 import drift.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -19,7 +21,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AppNavigation(model: AppViewModel = koinViewModel()) {
     val destination by model.destination.collectAsStateWithLifecycle()
-    // Root replacement: completed onboarding is never left behind Main on the stack.
+    // Conditional navigation: saved state picks the flow, and each change replaces the root,
+    // so Back can never return to onboarding or login once they are finished.
     NavDisplay(
         backStack = listOf(destination),
         onBack = {},
@@ -31,6 +34,7 @@ fun AppNavigation(model: AppViewModel = koinViewModel()) {
             NavEntry(route) {
                 when (route) {
                     AppDestination.Onboarding -> OnboardingRoute()
+                    AppDestination.Auth -> AuthNavigation()
                     AppDestination.Main -> MainNavigation()
                     AppDestination.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
