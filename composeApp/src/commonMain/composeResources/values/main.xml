@@ -1,0 +1,10 @@
+<resources>
+<string name="main_home">Home</string>
+<string name="main_stats">Stats</string>
+<string name="main_split">Split</string>
+<string name="main_settings">Settings</string>
+<string name="main_add_expense">Add expense</string>
+<string name="main_coming_soon">COMING SOON</string>
+<string name="main_open_gallery">WIDGET GALLERY</string>
+<string name="main_close">CLOSE</string>
+</resources>

@@ -54,6 +54,7 @@ fun BrutButton(
     }
     val textColor = when {
         !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+        primary  -> Color(0xFF0E0E0C)
         else     -> MaterialTheme.colorScheme.onBackground
     }
 
