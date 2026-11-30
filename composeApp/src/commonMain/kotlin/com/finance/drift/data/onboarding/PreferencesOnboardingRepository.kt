@@ -5,7 +5,11 @@ import androidx.datastore.preferences.core.*
 import com.finance.drift.domain.onboarding.*
 import kotlinx.coroutines.flow.map
 
+/**
+ * preferences onboarding impl to save the data
+ */
 class PreferencesOnboardingRepository(private val store: DataStore<Preferences>) : OnboardingRepository {
+    //getting the saved data from pref and will check on onboarding
     override val completedSetup = store.data.map { prefs ->
         if (prefs[Completed] != true) null else OnboardingSetup(
             dailyLimitMinor = prefs[Limit] ?: 100_000,
@@ -16,6 +20,7 @@ class PreferencesOnboardingRepository(private val store: DataStore<Preferences>)
         )
     }
 
+    //saving the data after onboarding step complete
     override suspend fun complete(setup: OnboardingSetup) {
         store.edit { prefs ->
             prefs[Limit] = setup.dailyLimitMinor

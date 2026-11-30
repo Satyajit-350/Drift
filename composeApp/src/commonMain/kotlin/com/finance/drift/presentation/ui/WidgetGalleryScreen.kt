@@ -49,6 +49,9 @@ import com.finance.drift.presentation.widgets.ExpenseRow
 import com.finance.drift.presentation.widgets.GlassCardThemed
 import com.finance.drift.presentation.widgets.NavDestination
 import com.finance.drift.presentation.widgets.QuickLogGrid
+import com.finance.drift.presentation.widgets.ReceiptCardData
+import com.finance.drift.presentation.widgets.MicPulse
+import com.finance.drift.presentation.widgets.ReceiptStack
 import com.finance.drift.presentation.widgets.SectionHeader
 import com.finance.drift.presentation.widgets.SmartSuggestionBanner
 import com.finance.drift.presentation.widgets.hardShadow
@@ -378,6 +381,26 @@ fun WidgetGalleryScreen() {
                                 }
                             }
                         }
+                    }
+                }
+
+                // ── Section 12 · Receipt Stack ───────────────────
+                GallerySection(title = "13 · MIC PULSE") {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        MicPulse(onClick = {})
+                    }
+                }
+
+                GallerySection(title = "12 · RECEIPT STACK") {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        ReceiptStack(
+                            receipts = listOf(
+                                ReceiptCardData("RECEIPT 042", "₹450", "26·04", "FOOD · LUNCH"),
+                                ReceiptCardData("RECEIPT 043", "₹120", "26·04", "TRANSPORT · AUTO"),
+                                ReceiptCardData("RECEIPT 044", "₹1,299", "27·04", "SHOPPING · SHOES"),
+                                ReceiptCardData("RECEIPT 045", "₹349", "27·04", "FUN · MOVIES"),
+                            ),
+                        )
                     }
                 }
 

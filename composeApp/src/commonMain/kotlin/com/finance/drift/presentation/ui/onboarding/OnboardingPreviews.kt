@@ -32,7 +32,7 @@ private fun WelcomeSlotPreview() {
     DriftTheme {
         OnboardingScaffold(OnboardingStep.Welcome, false, false, {}, {}, {}) {
             OnboardingIntroPage(stringResource(Res.string.ob_welcome_title), stringResource(Res.string.ob_welcome_body)) {
-                OnboardingHeroFrame(stringResource(Res.string.ob_receipt_label)) {
+                OnboardingHeroFrame{
                     Text(stringResource(Res.string.ob_example_amount))
                 }
             }
