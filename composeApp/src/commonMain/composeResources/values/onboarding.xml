@@ -1,0 +1,31 @@
+<resources>
+<string name="ob_brand">DRIFT / DAILY MONEY DIARY</string>
+<string name="ob_skip">SKIP</string>
+<string name="ob_back">BACK</string>
+<string name="ob_next">NEXT</string>
+<string name="ob_start">START TRACKING</string>
+<string name="ob_saving">SAVING...</string>
+<string name="ob_retry">RETRY</string>
+<string name="ob_error">Could not save your setup. Your selections are safe. Please try again.</string>
+<string name="ob_load_error">Could not load your setup. Please try again.</string>
+<string name="ob_welcome_title">Track every rupee in 5 seconds.</string>
+<string name="ob_welcome_body">Type, tap, or speak. Your spending, organized — no spreadsheets, no nonsense.</string>
+<string name="ob_voice_title">Say it. Logged.</string>
+<string name="ob_voice_body">Speak naturally. Drift turns your words into an organized expense.</string>
+<string name="ob_receipt_label">FIG. 01 — DAILY LOG</string>
+<string name="ob_voice_label">FIG. 02 — VOICE LOG · DEMO</string>
+<string name="ob_receipt">RECEIPT 042</string>
+<string name="ob_food">FOOD · LUNCH</string>
+<string name="ob_example_amount">₹450</string>
+<string name="ob_voice_example">“Spent 450 on lunch”</string>
+<string name="ob_budget_title">Set a daily spending limit.</string>
+<string name="ob_budget_body">You can change this anytime in Settings.</string>
+<string name="ob_limit">DAILY LIMIT · INR</string>
+<string name="ob_quick">QUICK PICKS</string>
+<string name="ob_notify">NOTIFY ME WHEN</string>
+<string name="ob_alert">I cross 80%</string>
+<string name="ob_daily">Daily summary at 9 PM</string>
+<string name="ob_weekly">Weekly report on Sunday</string>
+<string name="ob_preferences_note">Preferences are saved on this device. Notification delivery is coming later.</string>
+<string name="ob_progress">Step %1$d of 3</string>
+</resources>
