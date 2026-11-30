@@ -24,12 +24,17 @@ class AppViewModel(
 
     init { retry() }
 
+    //function where we fetch the data from the repository to check if the process id completed or not
+    //based on the data we will set the destination
     fun retry() {
         observation?.cancel()
+        //initially set it to loading
         mutableDestination.value = AppDestination.Loading
         observation = viewModelScope.launch {
             try {
+                //not just to fetch the saved data we can also fetch other things also here
                 combine(onboarding.completedSetup, session.isSignedIn) { setup, signedIn ->
+                    //if onboarding saved data is empty move to onboarding else move to Auth screen
                     when {
                         setup == null -> AppDestination.Onboarding
                         !signedIn -> AppDestination.Auth
@@ -39,6 +44,7 @@ class AppViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
+                //state handling if anything fails ui will be handled accordingly
                 mutableDestination.value = AppDestination.LoadError
             }
         }

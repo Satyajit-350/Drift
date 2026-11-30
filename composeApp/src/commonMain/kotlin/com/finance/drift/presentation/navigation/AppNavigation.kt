@@ -20,18 +20,23 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavigation(model: AppViewModel = koinViewModel()) {
+    //collect the destination from viewmodel
     val destination by model.destination.collectAsStateWithLifecycle()
+
+    //navigation 3 main component starts here
     // Conditional navigation: saved state picks the flow, and each change replaces the root,
     // so Back can never return to onboarding or login once they are finished.
     NavDisplay(
         backStack = listOf(destination),
-        onBack = {},
+        onBack = {}, //does nothing as of now as we are maintaining only single screen
         entryDecorators = listOf(
+            //gives each entry its own saved UI state, so things like rememberSaveable values and scroll positions survive rotation,
             rememberSaveableStateHolderNavEntryDecorator(),
+            //gives each entry its own ViewModel store.
             rememberViewModelStoreNavEntryDecorator(),
         ),
-        entryProvider = { route ->
-            NavEntry(route) {
+        entryProvider = { route -> // this turns keys to screen
+            NavEntry(route) {//creates the entry
                 when (route) {
                     AppDestination.Onboarding -> OnboardingRoute()
                     AppDestination.Auth -> AuthNavigation()

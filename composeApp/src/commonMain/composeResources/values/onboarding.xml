@@ -1,10 +1,10 @@
 <resources>
 <string name="ob_brand">DRIFT / DAILY MONEY DIARY</string>
-<string name="ob_skip">SKIP →</string>
-<string name="ob_back">← BACK</string>
-<string name="ob_next">NEXT →</string>
+<string name="ob_skip">SKIP</string>
+<string name="ob_back">BACK</string>
+<string name="ob_next">NEXT</string>
 <string name="ob_start">START TRACKING</string>
-<string name="ob_saving">SAVING…</string>
+<string name="ob_saving">SAVING...</string>
 <string name="ob_retry">RETRY</string>
 <string name="ob_error">Could not save your setup. Your selections are safe. Please try again.</string>
 <string name="ob_load_error">Could not load your setup. Please try again.</string>
