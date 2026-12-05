@@ -28,12 +28,32 @@ fun OnboardingRoute(model: OnboardingViewModel = koinViewModel()) {
         backStack = state.backStack,
         onBack = model::back,
         transitionSpec = {
-            if (reducedMotion) fadeIn(snap()) togetherWith fadeOut(snap())
-            else fadeIn(tween(220)) togetherWith fadeOut(tween(120))
+            if (reducedMotion) {
+                fadeIn(snap()) togetherWith fadeOut(snap())
+            } else {
+                // Forward: New screen slides in from the right, old screen slides out to the left
+                slideInHorizontally(
+                    animationSpec = tween(250),
+                    initialOffsetX = { fullWidth -> fullWidth }
+                ) togetherWith slideOutHorizontally(
+                    animationSpec = tween(250),
+                    targetOffsetX = { fullWidth -> -fullWidth }
+                )
+            }
         },
         popTransitionSpec = {
-            if (reducedMotion) fadeIn(snap()) togetherWith fadeOut(snap())
-            else fadeIn(tween(220)) togetherWith fadeOut(tween(120))
+            if (reducedMotion) {
+                fadeIn(snap()) togetherWith fadeOut(snap())
+            } else {
+                // Back: Previous screen slides in from the left, current screen slides out to the right
+                slideInHorizontally(
+                    animationSpec = tween(250),
+                    initialOffsetX = { fullWidth -> -fullWidth }
+                ) togetherWith slideOutHorizontally(
+                    animationSpec = tween(250),
+                    targetOffsetX = { fullWidth -> fullWidth }
+                )
+            }
         },
         entryProvider = { step ->
             NavEntry(step) {

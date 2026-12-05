@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
  * Matches the design's `BrutButton`:
  *   primary=true  → lime background (accent)
  *   primary=false → surface background
+ *   inverted=true → solid ink background (e.g. the Apple sign-in button)
  *   full=true     → fills available width
  *
  * Usage:
@@ -34,7 +35,6 @@ import androidx.compose.ui.unit.sp
  *   BrutButton(text = "RETRY", onClick = { … })
  *   BrutButton(text = "SAVE EXPENSE · ₹280", primary = true, full = true, onClick = { … })
  */
-@Preview(showBackground = true)
 @Composable
 fun BrutButton(
     text: String,
@@ -43,6 +43,7 @@ fun BrutButton(
     primary: Boolean = false,
     full: Boolean = false,
     enabled: Boolean = true,
+    inverted: Boolean = false,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
@@ -50,11 +51,13 @@ fun BrutButton(
     val bg = when {
         !enabled -> MaterialTheme.colorScheme.surfaceVariant
         primary  -> MaterialTheme.colorScheme.primary   // lime
+        inverted -> MaterialTheme.colorScheme.onBackground   // solid ink
         else     -> MaterialTheme.colorScheme.surface
     }
     val textColor = when {
         !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
         primary  -> Color(0xFF0E0E0C)
+        inverted -> MaterialTheme.colorScheme.background
         else     -> MaterialTheme.colorScheme.onBackground
     }
 
@@ -65,7 +68,7 @@ fun BrutButton(
             .background(bg)
             .border(1.5.dp, borderColor)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
