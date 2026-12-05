@@ -57,6 +57,8 @@ class DependencyAndNavigationTest {
             onboarding.finish()
             runCurrent()
             assertEquals(AppDestination.Auth, root.destination.value)
+            auth.setEmail("arjun@spend.app")
+            auth.setPassword("secret")
             auth.signIn()
             runCurrent()
             assertEquals(AppDestination.Main, root.destination.value)

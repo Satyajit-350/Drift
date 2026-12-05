@@ -41,8 +41,7 @@ fun BrutLabel(
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.12.sp * 10, // ~0.12em at 10sp
-            color = color,
-            lineHeight = 14.sp,
+            color = color
         ),
     )
 }

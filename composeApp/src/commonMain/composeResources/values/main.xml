@@ -8,8 +8,4 @@
 <string name="main_open_gallery">WIDGET GALLERY</string>
 <string name="main_close">CLOSE</string>
 <string name="main_sign_out">LOG OUT</string>
-<string name="auth_login">Log in</string>
-<string name="auth_sign_up">Sign up</string>
-<string name="auth_create_account">CREATE AN ACCOUNT</string>
-<string name="auth_have_account">I HAVE AN ACCOUNT</string>
 </resources>

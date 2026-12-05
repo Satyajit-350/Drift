@@ -51,6 +51,19 @@ import com.finance.drift.presentation.widgets.NavDestination
 import com.finance.drift.presentation.widgets.QuickLogGrid
 import com.finance.drift.presentation.widgets.ReceiptCardData
 import com.finance.drift.presentation.widgets.MicPulse
+import com.finance.drift.presentation.widgets.BrutCheckbox
+import com.finance.drift.presentation.widgets.BrutSegmentedTabs
+import com.finance.drift.presentation.widgets.DriftTextField
+import com.finance.drift.presentation.widgets.DriftTextFieldType
+import com.finance.drift.presentation.widgets.StrengthMeter
+import com.finance.drift.presentation.widgets.TextDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Mail
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Search
 import com.finance.drift.presentation.widgets.ReceiptStack
 import com.finance.drift.presentation.widgets.SectionHeader
 import com.finance.drift.presentation.widgets.SmartSuggestionBanner
@@ -385,6 +398,10 @@ fun WidgetGalleryScreen() {
                 }
 
                 // ── Section 12 · Receipt Stack ───────────────────
+                GallerySection(title = "14 · TEXT FIELDS") {
+                    TextFieldShowcase()
+                }
+
                 GallerySection(title = "13 · MIC PULSE") {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         MicPulse(onClick = {})
@@ -479,3 +496,40 @@ private fun GallerySection(
 
 private fun Color.luminance(): Float =
     0.2126f * red + 0.7152f * green + 0.0722f * blue
+
+/** Every DriftTextField configuration, plus the other form widgets used on the auth screens. */
+@Composable
+private fun TextFieldShowcase() {
+    var tab by remember { mutableStateOf(0) }
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("arjun@spend.app") }
+    var password by remember { mutableStateOf("Drift2026xy") }
+    var search by remember { mutableStateOf("lunch") }
+    var amount by remember { mutableStateOf("450") }
+    var phone by remember { mutableStateOf("") }
+    var checked by remember { mutableStateOf(true) }
+
+    GlassCardThemed(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            BrutSegmentedTabs(listOf("SIGN IN", "SIGN UP"), tab, { tab = it })
+            DriftTextField(name, { name = it }, label = "NAME · PLACEHOLDER", placeholder = "Arjun Verma", type = DriftTextFieldType.Name)
+            DriftTextField(email, { email = it }, label = "EMAIL · LEADING ICON", type = DriftTextFieldType.Email, leadingIcon = Icons.Outlined.Mail)
+            DriftTextField(password, { password = it }, label = "PASSWORD · EYE TOGGLE", type = DriftTextFieldType.Password, leadingIcon = Icons.Outlined.Lock)
+            StrengthMeter(filled = 3, label = "STRONG · ${password.length} CHARS")
+            DriftTextField(
+                search, { search = it }, placeholder = "Search expenses",
+                leadingIcon = Icons.Outlined.Search, trailingIcon = Icons.Outlined.Close,
+                trailingIconDescription = "Clear", onTrailingIconClick = { search = "" },
+            )
+            DriftTextField(amount, { amount = it }, label = "NUMBER · PREFIX · MAX 7", type = DriftTextFieldType.Number, prefix = "₹", maxLength = 7, helperText = "DIGITS ONLY")
+            DriftTextField(phone, { phone = it }, label = "PHONE · TRAILING ICON", type = DriftTextFieldType.Phone, trailingIcon = Icons.Outlined.Phone, placeholder = "+91")
+            DriftTextField("arjun@", {}, label = "ERROR", type = DriftTextFieldType.Email, errorText = "Enter a valid email.")
+            DriftTextField("Read only", {}, label = "DISABLED", leadingIcon = Icons.Outlined.Person, enabled = false)
+            TextDivider("OR")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BrutCheckbox(checked, { checked = it })
+                Text("  Checkbox", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground)
+            }
+        }
+    }
+}
