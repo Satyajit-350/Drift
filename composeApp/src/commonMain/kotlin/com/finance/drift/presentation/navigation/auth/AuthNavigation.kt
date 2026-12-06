@@ -44,6 +44,7 @@ fun AuthNavigation(model: AuthViewModel = koinViewModel()) {
         onPasswordChange = model::setPassword,
         onAcceptedTermsChange = model::setAcceptedTerms,
         onSubmit = if (tab == AuthTab.SignIn) model::signIn else model::signUp,
+        onForgotPassword = model::forgotPassword,
         onNotAvailable = model::showNotAvailable,
     )
 

@@ -24,6 +24,6 @@ private fun SignUpDarkPreview() = AuthPreview(AuthTab.SignUp, dark = true)
 fun AuthPreview(tab: AuthTab, dark: Boolean) {
     DriftTheme(darkTheme = dark) {
         AuthScreen(tab, sample, onBack = {}, onSelectTab = {}, onFullNameChange = {}, onEmailChange = {},
-            onPasswordChange = {}, onAcceptedTermsChange = {}, onSubmit = {}, onNotAvailable = {})
+            onPasswordChange = {}, onAcceptedTermsChange = {}, onSubmit = {}, onForgotPassword = {}, onNotAvailable = {})
     }
 }

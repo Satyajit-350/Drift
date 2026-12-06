@@ -2,13 +2,19 @@ package com.finance.drift.presentation.ui.auth.state
 
 import com.finance.drift.domain.auth.PasswordStrength
 import com.finance.drift.domain.auth.isValidEmail
+import com.finance.drift.domain.common.DomainError
 
 enum class AuthTab { SignIn, SignUp }
 
 enum class AuthFieldError { Required, InvalidEmail, WeakPassword }
 
 /** One-off message under the main button. */
-enum class AuthNotice { Failed, NotAvailableYet }
+sealed interface AuthNotice {
+    data class Error(val error: DomainError) : AuthNotice
+    data object ConfirmEmailSent : AuthNotice     // after sign-up when Confirm email is ON
+    data object ResetEmailSent : AuthNotice
+    data object NotAvailableYet : AuthNotice
+}
 
 /**
  * Both tabs share one form, so an email typed on Sign in is still there on Sign up.
@@ -21,7 +27,10 @@ data class AuthUiState(
     val acceptedTerms: Boolean = false,
     val showSignInErrors: Boolean = false,
     val showSignUpErrors: Boolean = false,
+    /** A request is in flight; the whole form is locked. */
     val isSubmitting: Boolean = false,
+    /** The request in flight is the password reset, not sign in / sign up. */
+    val isSendingReset: Boolean = false,
     val notice: AuthNotice? = null,
 ) {
     val passwordStrength: PasswordStrength get() = PasswordStrength.of(password)
