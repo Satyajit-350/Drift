@@ -7,9 +7,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,11 +33,13 @@ import androidx.compose.ui.unit.sp
  *   primary=false → surface background
  *   inverted=true → solid ink background (e.g. the Apple sign-in button)
  *   full=true     → fills available width
+ *   loading=true  → spinner in place of the leading content, keeps its colours, ignores taps
  *
  * Usage:
  *   BrutButton(text = "SIGN IN", primary = true, onClick = { … })
  *   BrutButton(text = "RETRY", onClick = { … })
  *   BrutButton(text = "SAVE EXPENSE · ₹280", primary = true, full = true, onClick = { … })
+ *   BrutButton(text = "SIGNING IN...", primary = true, loading = true, onClick = { … })
  */
 @Composable
 fun BrutButton(
@@ -44,9 +50,12 @@ fun BrutButton(
     full: Boolean = false,
     enabled: Boolean = true,
     inverted: Boolean = false,
+    loading: Boolean = false,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
+    val leading: (@Composable () -> Unit)? = if (loading) ({ ButtonSpinner() }) else leadingContent
+    val trailing = if (loading) null else trailingContent
     val borderColor = MaterialTheme.colorScheme.outline
     val bg = when {
         !enabled -> MaterialTheme.colorScheme.surfaceVariant
@@ -67,13 +76,13 @@ fun BrutButton(
             .hardShadow(borderColor)
             .background(bg)
             .border(1.5.dp, borderColor)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled && !loading, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        leadingContent?.invoke()
-        if (leadingContent != null && text.isNotEmpty()) {
+        CompositionLocalProvider(LocalContentColor provides textColor) { leading?.invoke() }
+        if (leading != null && text.isNotEmpty()) {
             androidx.compose.foundation.layout.Spacer(
                 modifier = Modifier.padding(start = 8.dp)
             )
@@ -87,13 +96,24 @@ fun BrutButton(
                 letterSpacing = (-0.01).sp,
             ),
         )
-        if (trailingContent != null && text.isNotEmpty()) {
+        if (trailing != null && text.isNotEmpty()) {
             androidx.compose.foundation.layout.Spacer(
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
-        trailingContent?.invoke()
+        trailing?.invoke()
     }
+}
+
+/** Small spinner sized to the button's 15sp label; takes the label colour. */
+@Composable
+private fun ButtonSpinner() {
+    CircularProgressIndicator(
+        modifier = Modifier.size(18.dp),
+        color = LocalContentColor.current,
+        trackColor = Color.Transparent,
+        strokeWidth = 2.dp,
+    )
 }
 
 /**

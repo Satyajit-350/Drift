@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower. The secure store's Keystore key never leaves the device,
+     so a restored copy of its file could never be decrypted: leave it out. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="drift_secure_store.xml" />
+</full-backup-content>

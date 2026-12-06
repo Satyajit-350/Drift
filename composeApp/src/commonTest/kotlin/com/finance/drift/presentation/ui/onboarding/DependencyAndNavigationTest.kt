@@ -1,12 +1,15 @@
 package com.finance.drift.presentation.ui.onboarding
 
 import com.finance.drift.presentation.ui.onboarding.state.*
-import com.finance.drift.core.di.appModule
+import com.finance.drift.core.di.domainModule
+import com.finance.drift.core.di.presentationModule
+import com.finance.drift.domain.auth.AuthRepository
 import com.finance.drift.domain.auth.SessionRepository
 import com.finance.drift.domain.onboarding.*
 import com.finance.drift.presentation.navigation.*
 import com.finance.drift.presentation.ui.auth.AuthViewModel
 import com.finance.drift.presentation.ui.settings.SettingsViewModel
+import com.finance.drift.testing.FakeAuth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,23 +21,19 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DependencyAndNavigationTest {
-    private class FakeSession : SessionRepository {
-        override val isSignedIn = MutableStateFlow(false)
-        override suspend fun signIn() { isSignedIn.value = true }
-        override suspend fun signOut() { isSignedIn.value = false }
-    }
-
     @Test fun koinResolvesViewModelsAndFlowsReplaceTheRoot() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val repository = object : OnboardingRepository {
             override val completedSetup = MutableStateFlow<OnboardingSetup?>(null)
             override suspend fun complete(setup: OnboardingSetup) { completedSetup.value = setup }
         }
-        val session = FakeSession()
+        val session = FakeAuth()
+        // Real use cases and view models; the data layer (Supabase) is replaced by fakes.
         val application = koinApplication {
-            modules(appModule, module {
+            modules(domainModule, presentationModule, module {
                 single<OnboardingRepository> { repository }
                 single<SessionRepository> { session }
+                single<AuthRepository> { session }
             })
         }
         try {
@@ -82,7 +81,7 @@ class DependencyAndNavigationTest {
             override suspend fun complete(setup: OnboardingSetup) = Unit
         }
         try {
-            val model = AppViewModel(repository, FakeSession().apply { isSignedIn.value = true })
+            val model = AppViewModel(repository, FakeAuth().apply { isSignedIn.value = true })
             runCurrent()
             assertEquals(AppDestination.LoadError, model.destination.value)
             failed = false

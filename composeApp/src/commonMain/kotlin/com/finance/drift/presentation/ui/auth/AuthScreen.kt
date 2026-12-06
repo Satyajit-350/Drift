@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.finance.drift.core.theme.DriftTheme
 import com.finance.drift.core.theme.LightInk
 import com.finance.drift.domain.auth.PasswordStrength
+import com.finance.drift.domain.common.DomainError
 import com.finance.drift.presentation.ui.auth.state.AuthErrors
 import com.finance.drift.presentation.ui.auth.state.AuthFieldError
 import com.finance.drift.presentation.ui.auth.state.AuthNotice
@@ -68,6 +69,7 @@ import com.finance.drift.presentation.widgets.GlassCardThemed
 import com.finance.drift.presentation.widgets.StrengthMeter
 import com.finance.drift.presentation.widgets.TextDivider
 import drift.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -86,6 +88,7 @@ fun AuthScreen(
     onPasswordChange: (String) -> Unit,
     onAcceptedTermsChange: (Boolean) -> Unit,
     onSubmit: () -> Unit,
+    onForgotPassword: () -> Unit,
     onNotAvailable: () -> Unit,
 ) {
     val enabled = !state.isSubmitting
@@ -141,7 +144,7 @@ fun AuthScreen(
                                 onEmailChange,
                                 onPasswordChange,
                                 onSubmit,
-                                onNotAvailable
+                                onForgotPassword,
                             )
                         }
                         AuthTab.SignUp -> SignUpFields(state, errors, enabled, onFullNameChange, onEmailChange, onPasswordChange, onAcceptedTermsChange, onNotAvailable)
@@ -149,26 +152,29 @@ fun AuthScreen(
                     //error mesasge is visible over here
                     state.notice?.let { notice ->
                         Text(
-                            text = stringResource(if (notice == AuthNotice.Failed) Res.string.auth_error_failed else Res.string.auth_not_available),
+                            text = stringResource(notice.message()),
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (notice == AuthNotice.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (notice is AuthNotice.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     //submit buttons
+                    val submitting = state.isSubmitting && !state.isSendingReset
                     BrutButton(
                         text = stringResource(
                             when {
-                                tab == AuthTab.SignIn && state.isSubmitting -> Res.string.auth_signing_in
+                                tab == AuthTab.SignIn && submitting -> Res.string.auth_signing_in
                                 tab == AuthTab.SignIn -> Res.string.auth_sign_in
-                                state.isSubmitting -> Res.string.auth_creating_account
+                                submitting -> Res.string.auth_creating_account
                                 else -> Res.string.auth_create_account
                             }
                         ),
                         onClick = onSubmit,
                         primary = true,
                         full = true,
-                        enabled = enabled,
+                        // While its own request runs it stays lime with a spinner; any other request greys it out.
+                        enabled = enabled || submitting,
+                        loading = submitting,
                         trailingContent = if (tab == AuthTab.SignUp) {
                             { Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = LightInk, modifier = Modifier.size(20.dp)) }
                         } else null,
@@ -201,7 +207,7 @@ private fun SignInFields(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onSubmit: () -> Unit,
-    onNotAvailable: () -> Unit,
+    onForgotPassword: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -221,11 +227,8 @@ private fun SignInFields(
             BrutLabel(
                 modifier = Modifier.align(Alignment.End)
                     .padding(top = 4.dp)
-                    .clickable{
-                        //todo change this to actual navigation call
-                        onNotAvailable()
-                    },
-                text = stringResource(Res.string.auth_forgot)
+                    .clickable(enabled = enabled, onClick = onForgotPassword),
+                text = stringResource(if (state.isSendingReset) Res.string.auth_sending_reset else Res.string.auth_forgot)
             )
         }
     }
@@ -395,4 +398,19 @@ private fun AuthFieldError?.message(): String? = when (this) {
     AuthFieldError.Required -> stringResource(Res.string.auth_error_required)
     AuthFieldError.InvalidEmail -> stringResource(Res.string.auth_error_email)
     AuthFieldError.WeakPassword -> stringResource(Res.string.auth_error_weak_password)
+}
+
+private fun AuthNotice.message(): StringResource = when (this) {
+    is AuthNotice.Error -> when (error) {
+        DomainError.Auth.InvalidCredentials -> Res.string.auth_error_invalid_credentials
+        DomainError.Auth.EmailTaken -> Res.string.auth_error_email_taken
+        DomainError.Auth.WeakPassword -> Res.string.auth_error_weak_password
+        DomainError.Auth.EmailNotConfirmed -> Res.string.auth_error_email_not_confirmed
+        DomainError.Network, DomainError.Timeout -> Res.string.auth_error_network
+        DomainError.RateLimited -> Res.string.auth_error_rate_limited
+        DomainError.Unauthorized, is DomainError.Unknown -> Res.string.auth_error_failed
+    }
+    AuthNotice.ConfirmEmailSent -> Res.string.auth_confirm_email_sent
+    AuthNotice.ResetEmailSent -> Res.string.auth_reset_email_sent
+    AuthNotice.NotAvailableYet -> Res.string.auth_not_available
 }
